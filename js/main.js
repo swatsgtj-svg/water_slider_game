@@ -11,8 +11,12 @@ import { isOnline, fetchTop, submitScore, getPlayerName, setPlayerName, cleanNam
 //  基本セットアップ
 // ============================================================
 const canvas = document.getElementById('game');
+// スマホ（タッチ端末）を前提に、描画の重さもここで調整する
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+if (isTouch) document.body.classList.add('touch');
+const buzz = (ms) => { try { if (isTouch && navigator.vibrate) navigator.vibrate(ms); } catch { /* 非対応 */ } };
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, isTouch ? 1.5 : 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -130,7 +134,7 @@ function signPlane(lines, width, height, opts) {
 // ============================================================
 //  海
 // ============================================================
-const OCEAN_SIZE = 1400, OCEAN_SEG = 110;
+const OCEAN_SIZE = 1400, OCEAN_SEG = isTouch ? 72 : 110;
 const oceanGeo = new THREE.PlaneGeometry(OCEAN_SIZE, OCEAN_SIZE, OCEAN_SEG, OCEAN_SEG);
 oceanGeo.rotateX(-Math.PI / 2);
 const oceanBase = oceanGeo.attributes.position.array.slice();
@@ -790,8 +794,6 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => { keys.clear(); touchLeft = touchRight = false; });
 
-const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-if (isTouch) document.body.classList.add('touch');
 const hold = (el, on) => {
   el.addEventListener('pointerdown', (e) => { e.preventDefault(); sfx.init(); on(true); el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointerup', (e) => { e.preventDefault(); on(false); });
@@ -872,7 +874,7 @@ function startCourse(i) {
   $('hud').classList.remove('hidden');
   if (isTouch) $('touch').classList.remove('hidden');
   $('countdown').classList.remove('hidden');
-  $('balance').classList.remove('hidden');
+  $('balance').classList.add('hidden'); // スタートの合図と重ならないよう、滑り出してから出す
   $('progressWrap').classList.remove('hidden');
   $('tiltBar').classList.add('hidden');
   $('waveBar').classList.add('hidden');
@@ -880,8 +882,9 @@ function startCourse(i) {
   $('courseLabel').textContent = `${course.stars}  ${course.name}`;
   $('phaseLabel').textContent = 'スタート準備';
   $('tAction').textContent = 'GO!';
+  $('tAction').classList.remove('off');
   $('message').className = ''; $('subMessage').className = '';
-  showSub('1〜4 で姿勢を選んでおこう', 2.5);
+  if (!isTouch) showSub('1〜4 で姿勢を選んでおこう', 2.5);
 }
 
 function action() {
@@ -896,7 +899,7 @@ function action() {
       state.waveRes[res.cls]++;
       if (res.boost > 0) {
         state.jumpT = 0; state.jumpH = res.cls === 'perfect' ? 2.4 : res.cls === 'great' ? 1.7 : 1.0;
-        sfx.whoosh(); sfx.beep(res.cls === 'perfect' ? 1320 : 990, 0.1, 'triangle', 0.15);
+        sfx.whoosh(); sfx.beep(res.cls === 'perfect' ? 1320 : 990, 0.1, 'triangle', 0.15); buzz(res.cls === 'perfect' ? 40 : 20);
       } else sfx.beep(220, 0.15, 'sawtooth', 0.1);
     }
   }
@@ -907,10 +910,11 @@ function beginSlide(j) {
   state.slider.start(j.bonus, j.stumble);
   state.mode = 'slide';
   $('countdown').classList.add('hidden');
+  $('balance').classList.remove('hidden');
   $('phaseLabel').textContent = 'スライダー';
-  $('tAction').textContent = 'JUMP';
+  $('tAction').classList.add('off'); // スライダー中は使わない
   showMessage(j.label, j.cls, 1.2);
-  if (j.cls === 'perfect') { sfx.beep(1568, 0.25, 'triangle', 0.2); flash(0.5); }
+  if (j.cls === 'perfect') { sfx.beep(1568, 0.25, 'triangle', 0.2); flash(0.5); buzz(50); }
   else sfx.beep(j.cls === 'bad' ? 260 : 1046, 0.15, 'triangle', 0.15);
 }
 
@@ -1064,7 +1068,7 @@ function onSlideEvent(r) {
     state.fly.spin.set(4 + Math.random() * 4, Math.random() * 6 - 3, 6 + Math.random() * 5);
     showMessage('うわああああ!!', 'bad', 2.5);
     showSub('コースアウト！ 場外へ吹っ飛んだ…', 4);
-    sfx.fall(); sfx.rush(0.6, 1);
+    sfx.fall(); sfx.rush(0.6, 1); buzz([80, 60, 200]);
   } else {
     state.mode = 'launch';
     state.exitV = sim.v;
@@ -1145,6 +1149,8 @@ function startWater(fl) {
   showMessage(`着水!  ${Math.round(v0 * 3.6)} km/h`, 'good', 1.4);
   showSub(isTouch ? '波が来たら JUMP！ ◀ ▶ でバランス' : '波が来たら Space でジャンプ！ ← → でバランス', 3);
   $('phaseLabel').textContent = '太平洋横断中';
+  $('tAction').textContent = 'JUMP';
+  $('tAction').classList.remove('off');
   $('balance').classList.add('hidden');
   $('progressWrap').classList.remove('hidden');
   $('tiltBar').classList.remove('hidden');

@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a3d66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="太平洋スライダー">
 <title>太平洋ウォータースライダー</title>
 <meta name="claude:search" content="A 3D browser game where you ride a giant water slider on the Japanese coast in first person, balancing so you do not fly off the walls, then skim across the Pacific Ocean in third person toward America. Pick one of four slider courses by difficulty, time a start dash, switch between speed and balance postures, and jump on waves to go farther. Distance in kilometres is the score, shown on a Pacific mini-map.">
 <link rel="stylesheet" href="style.css">
@@ -20,7 +25,14 @@
     <h1 class="logo"><span class="l1">太平洋</span><span class="l2">ウォータースライダー</span></h1>
     <p class="tagline">日本の海岸から滑り出し、太平洋を滑走してアメリカを目指せ！</p>
     <div id="courses"></div>
-    <div class="howto">
+    <div class="howto touch-only">
+      <div><b>スタート</b> リングが黄色い円に重なった瞬間に <b class="pill">GO!</b> をタップ</div>
+      <div><b>バランス</b> <b class="pill">◀</b><b class="pill">▶</b> を押して体重移動。壁を越えると場外へ吹っ飛ぶ！</div>
+      <div><b>姿勢</b> 下の 4 つのボタンで切替。速い姿勢ほど揺れやすい</div>
+      <div><b>水上</b> 波が来たら <b class="pill">JUMP</b>（画面タップでも OK）で加速！</div>
+      <div class="tip">📱 横向きにすると景色が広く見えます</div>
+    </div>
+    <div class="howto kb-only">
       <div><b>スタート</b> リングが重なった瞬間に <kbd>Space</kbd> / タップでダッシュ</div>
       <div><b>バランス</b> <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> で体重移動。壁を越えると場外へ吹っ飛ぶ！</div>
       <div><b>姿勢</b> <kbd>1</kbd>〜<kbd>4</kbd> / <kbd>Q</kbd><kbd>E</kbd> で切替。速い姿勢ほど揺れやすい</div>
@@ -62,7 +74,7 @@
   <div id="waveBar" class="hidden">
     <div class="wave-zone good"></div><div class="wave-zone great"></div><div class="wave-zone perfect"></div>
     <div id="waveMarker">🌊</div>
-    <div class="bal-label">波で <kbd>Space</kbd></div>
+    <div class="bal-label">波で <kbd class="kb-only">Space</kbd><b class="touch-only">JUMP</b></div>
   </div>
 
   <!-- 姿勢パネル -->
@@ -79,7 +91,7 @@
   <div id="countdown" class="hidden">
     <div id="cdRing"></div><div id="cdTarget"></div>
     <div id="cdText">3</div>
-    <div id="cdHint">リングが重なった瞬間に <kbd>Space</kbd> / タップ！</div>
+    <div id="cdHint"><span class="kb-only">リングが重なった瞬間に <kbd>Space</kbd> / タップ！</span><span class="touch-only">リングが重なった瞬間に GO! をタップ！<br><small>姿勢は下のボタンで選べます</small></span></div>
   </div>
 
   <div id="message"></div>
@@ -118,8 +130,8 @@
       <ol id="resBoard" class="board"></ol>
     </div>
     <div class="res-buttons">
-      <button id="retryBtn" class="big-btn">もう一回 (R)</button>
-      <button id="menuBtn" class="big-btn alt">コース選択 (Esc)</button>
+      <button id="retryBtn" class="big-btn">もう一回<span class="kb-only"> (R)</span></button>
+      <button id="menuBtn" class="big-btn alt">コース選択<span class="kb-only"> (Esc)</span></button>
     </div>
   </div>
 </section>
@@ -131,7 +143,7 @@
     <div id="rankTabs" role="tablist"></div>
     <div class="board-head"><span id="rankTitle"></span><span class="board-mode"></span></div>
     <ol id="rankBoard" class="board"></ol>
-    <button id="rankClose" class="big-btn alt">もどる (Esc)</button>
+    <button id="rankClose" class="big-btn alt">もどる<span class="kb-only"> (Esc)</span></button>
   </div>
 </section>
 

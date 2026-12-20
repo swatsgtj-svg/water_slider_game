@@ -195,3 +195,90 @@ input { font: inherit; user-select: text; -webkit-user-select: text; touch-actio
 #rankTabs { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
 #rankTabs button { font: inherit; font-size: 14px; color: #fff; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); cursor: pointer; }
 #rankTabs button[aria-selected="true"] { background: #ffe14d; color: #222; border-color: #ffe14d; font-weight: 800; }
+
+/* ---------- タッチボタンの配置（重なり防止） ---------- */
+/* アクションボタンは画面端ではなく、姿勢パネルの左隣に置く */
+body.touch #tAction { right: calc(12px + 120px + 14px); }
+#tAction.off { visibility: hidden; }
+@media (max-height: 560px) {
+  body.touch #tAction { right: calc(12px + 104px + 12px); }
+}
+/* 縦持ち：姿勢ボタンを最下段に横一列、その上に ◀ ▶ と GO/JUMP */
+@media (orientation: portrait) {
+  body.touch #postures { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); flex-direction: row; gap: 6px; }
+  body.touch .pbtn { width: auto; flex: 1 1 0; min-height: 44px; grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 4px 2px; gap: 0; }
+  body.touch .pbtn .pk { grid-row: auto; font-size: 13px; }
+  body.touch .pbtn .pn { font-size: 12px; }
+  body.touch #touch button { width: 74px; height: 74px; bottom: calc(72px + env(safe-area-inset-bottom)); font-size: 24px; }
+  body.touch #tLeft { left: 12px; }
+  body.touch #tRight { left: 96px; }
+  body.touch #tAction { right: 12px; }
+  body.touch #balance { bottom: 160px; transform: translateX(-50%) scale(.75); transform-origin: bottom center; }
+  body.touch #tiltBar { bottom: 175px; width: 70vw; }
+  body.touch #waveBar { bottom: 215px; width: 80vw; }
+  body.touch #quitBtn { top: auto; bottom: auto; top: 100px; right: 12px; left: auto; }
+  body.touch #mapBox { top: 76px; }
+}
+
+/* ---------- スマホ前提の調整 ---------- */
+body { -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+body.touch .kb-only, body:not(.touch) .touch-only { display: none !important; }
+.howto .pill { display: inline-block; padding: 0 8px; margin: 0 1px; border-radius: 999px; background: rgba(255,200,0,.35); border: 1px solid rgba(255,255,255,.5); color: #fff; font-size: .85em; }
+.howto .tip { opacity: .85; }
+@media (orientation: portrait) {
+  body.touch .menu-inner { padding-top: 16px; }
+  body.touch .logo .l1 { font-size: 34px; }
+  body.touch .logo .l2 { font-size: 30px; }
+  body.touch .tagline { margin: 10px 0 14px; font-size: 13px; }
+  body.touch #courses { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  body.touch .course { padding: 12px 10px 10px; }
+  body.touch .course .cname { font-size: 16px; }
+  body.touch .course .cdesc { display: none; }
+  body.touch .course .ckey { display: none; }
+  body.touch .course .cmeta { font-size: 11px; margin-top: 4px; }
+  body.touch .howto { font-size: 13px; padding: 10px 12px; gap: 6px; margin-top: 14px; }
+  /* 水上の地図はコンパクトに */
+  body.touch #mapBox { top: 72px; left: 8px; padding: 4px; }
+  body.touch #minimap { width: 150px; }
+  body.touch #distVal { font-size: 24px; }
+  body.touch #dayVal { font-size: 10px; max-width: 150px; }
+  body.touch #message { top: 34%; font-size: 30px; }
+  body.touch #subMessage { top: calc(34% + 48px); font-size: 15px; padding: 0 12px; }
+  body.touch #speedVal { font-size: 44px; }
+  body.touch #subInfo { font-size: 11px; }
+  body.touch #courseLabel { font-size: 13px; }
+  body.touch #progressWrap { width: 44vw; }
+  /* リザルト */
+  body.touch .result-inner { padding: 12px 0 24px; }
+  body.touch #resDist { font-size: 56px; }
+  body.touch #resRank { font-size: 20px; }
+  body.touch #resTable { font-size: 13px; }
+  body.touch .res-buttons .big-btn { font-size: 16px; padding: 12px 20px; }
+}
+.board-mode { white-space: nowrap; }
+#resTable td:first-child { white-space: nowrap; }
+@media (orientation: portrait) {
+  body.touch .logo .l2 { font-size: min(30px, 7.6vw); white-space: nowrap; }
+  /* リザルト：距離 → 登録 → 地図 → 詳細 の順。ボタンは下に固定 */
+  body.touch .result-inner { display: flex; flex-direction: column; gap: 6px; padding-bottom: 0; }
+  body.touch .res-main { display: contents; }
+  body.touch #resTitle { order: 1; } body.touch #resDist { order: 2; } body.touch #resRank { order: 3; } body.touch #resNew { order: 4; align-self: center; }
+  body.touch .res-side { order: 5; margin-top: 4px; }
+  body.touch #resMap { order: 6; max-height: 24vh; align-self: center; margin: 6px 0; }
+  body.touch #resTable { order: 7; }
+  body.touch .res-buttons { order: 8; position: sticky; bottom: 0; padding: 10px 0 calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,10,30,.95) 30%); flex-wrap: nowrap; }
+  body.touch .res-buttons .big-btn { flex: 1; padding: 12px 8px; }
+}
+/* 横向きスマホでもリザルトは「距離 → 登録」を先に */
+@media (orientation: landscape) and (max-width: 899px), (orientation: landscape) and (max-height: 560px) {
+  body.touch .result-inner { display: flex; flex-direction: column; gap: 6px; padding-bottom: 0; }
+  body.touch .res-main { display: contents; }
+  body.touch #resTitle { order: 1; } body.touch #resDist { order: 2; font-size: 52px; } body.touch #resRank { order: 3; } body.touch #resNew { order: 4; align-self: center; }
+  body.touch .res-side { order: 5; margin-top: 4px; }
+  body.touch #resMap { order: 6; max-height: 40vh; align-self: center; margin: 6px 0; }
+  body.touch #resTable { order: 7; font-size: 13px; }
+  body.touch .res-buttons { order: 8; position: sticky; bottom: 0; padding: 8px 0 12px; background: linear-gradient(transparent, rgba(0,10,30,.95) 30%); }
+}
+#cdHint small { font-size: 13px; opacity: .85; }
+@media (orientation: portrait) { body.touch #cdHint { top: calc(50% + 72px); font-size: 14px; } }
