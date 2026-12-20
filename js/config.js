@@ -8,6 +8,6 @@
 //    service_role key は絶対にここへ書かないでください。
 // ============================================================
 export const LEADERBOARD = {
-  supabaseUrl: '',      // 例: 'https://abcdefghijklmnop.supabase.co'
-  supabaseAnonKey: '',  // 例: 'eyJhbGciOi...' （Project Settings → API → anon public）
+  supabaseUrl: 'https://okubxuvyxchknadvwjem.supabase.co',      // 例: 'https://abcdefghijklmnop.supabase.co'
+  supabaseAnonKey: 'sb_publishable_qkUhW_TkWb-kBwx_QfMNVw_o6_sLZS8',  // 例: 'eyJhbGciOi...' （Project Settings → API → anon public）
 };
