@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>太平洋ウォータースライダー</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="vignette"></div>
+<div id="danger"></div>
+<div id="flash"></div>
+
+<!-- ===== タイトル / コース選択 ===== -->
+<section id="menu" class="screen">
+  <div class="menu-inner">
+    <h1 class="logo"><span class="l1">太平洋</span><span class="l2">ウォータースライダー</span></h1>
+    <p class="tagline">日本の海岸から滑り出し、太平洋を滑走してアメリカを目指せ！</p>
+    <div id="courses"></div>
+    <div class="howto">
+      <div><b>スタート</b> リングが重なった瞬間に <kbd>Space</kbd> / タップでダッシュ</div>
+      <div><b>バランス</b> <kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> で体重移動。壁を越えると場外へ吹っ飛ぶ！</div>
+      <div><b>姿勢</b> <kbd>1</kbd>〜<kbd>4</kbd> / <kbd>Q</kbd><kbd>E</kbd> で切替。速い姿勢ほど揺れやすい</div>
+      <div><b>水上</b> 波が来たタイミングで <kbd>Space</kbd> ジャンプして加速！</div>
+    </div>
+    <button id="muteBtn" class="small-btn">🔊 サウンド ON</button>
+  </div>
+</section>
+
+<!-- ===== 走行中 HUD ===== -->
+<section id="hud" class="hidden">
+  <div id="hudTop">
+    <div id="courseLabel"></div>
+    <div id="phaseLabel"></div>
+  </div>
+  <div id="speedBox">
+    <div id="speedVal">0</div><div class="unit">km/h</div>
+    <div id="subInfo"></div>
+  </div>
+
+  <div id="progressWrap"><div id="progressBar"></div><div id="progressRider">🏄</div></div>
+
+  <!-- バランスメーター（スライダー） -->
+  <div id="balance">
+    <svg viewBox="-110 -110 220 120" width="220" height="120">
+      <path d="M -95 0 A 95 95 0 0 1 95 0" class="arc-bg"/>
+      <path id="arcDangerL" d="" class="arc-danger"/>
+      <path id="arcDangerR" d="" class="arc-danger"/>
+      <line x1="0" y1="0" x2="0" y2="-80" id="balNeedle"/>
+      <circle cx="0" cy="0" r="8" class="hub"/>
+    </svg>
+    <div class="bal-label">バランス</div>
+  </div>
+
+  <!-- 水上：傾きバー -->
+  <div id="tiltBar" class="hidden"><div id="tiltMarker"></div><div class="bal-label">バランス</div></div>
+
+  <!-- 波タイミング -->
+  <div id="waveBar" class="hidden">
+    <div class="wave-zone good"></div><div class="wave-zone great"></div><div class="wave-zone perfect"></div>
+    <div id="waveMarker">🌊</div>
+    <div class="bal-label">波で <kbd>Space</kbd></div>
+  </div>
+
+  <!-- 姿勢パネル -->
+  <div id="postures"></div>
+
+  <!-- 水上ミニマップ -->
+  <div id="mapBox" class="hidden">
+    <canvas id="minimap" width="320" height="140"></canvas>
+    <div id="distVal">0 km</div>
+    <div id="dayVal"></div>
+  </div>
+
+  <!-- カウントダウン -->
+  <div id="countdown" class="hidden">
+    <div id="cdRing"></div><div id="cdTarget"></div>
+    <div id="cdText">3</div>
+    <div id="cdHint">リングが重なった瞬間に <kbd>Space</kbd> / タップ！</div>
+  </div>
+
+  <div id="message"></div>
+  <div id="subMessage"></div>
+  <button id="quitBtn" class="small-btn">✕ やめる</button>
+</section>
+
+<!-- ===== タッチ操作 ===== -->
+<div id="touch" class="hidden">
+  <button id="tLeft">◀</button>
+  <button id="tAction">GO!</button>
+  <button id="tRight">▶</button>
+</div>
+
+<!-- ===== リザルト ===== -->
+<section id="result" class="screen hidden">
+  <div class="result-inner">
+    <div id="resTitle"></div>
+    <div id="resDist"></div>
+    <div id="resRank"></div>
+    <div id="resNew" class="hidden">NEW RECORD!</div>
+    <canvas id="resMap" width="640" height="260"></canvas>
+    <table id="resTable"></table>
+    <div class="res-buttons">
+      <button id="retryBtn" class="big-btn">もう一回 (R)</button>
+      <button id="menuBtn" class="big-btn alt">コース選択 (Esc)</button>
+    </div>
+  </div>
+</section>
+
+<div id="loading">Loading...</div>
+<noscript>JavaScript を有効にしてください。</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

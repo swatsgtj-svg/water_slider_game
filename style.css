@@ -1,0 +1,158 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
+canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+kbd { display: inline-block; padding: 0 6px; margin: 0 1px; border-radius: 4px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); font-family: inherit; font-size: .85em; line-height: 1.5; }
+
+#loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 24px; background: #0a3d66; z-index: 50; }
+
+/* ---------- 演出レイヤー ---------- */
+#vignette { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(255,255,255,.35) 75%, rgba(255,255,255,.6) 100%); mix-blend-mode: screen; }
+#danger { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, rgba(255,0,0,0) 40%, rgba(255,0,40,.75) 100%); }
+#flash { position: fixed; inset: 0; pointer-events: none; opacity: 0; background: #fff; transition: opacity .5s; }
+
+/* ---------- メニュー ---------- */
+.screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; overflow-y: auto; }
+#menu { background: linear-gradient(180deg, rgba(0,40,90,.55), rgba(0,90,160,.35) 60%, rgba(0,0,0,.2)); }
+.menu-inner { width: min(980px, 94vw); padding: 24px 0 40px; text-align: center; margin: auto; }
+.logo { margin: 0; line-height: 1; text-shadow: 0 4px 0 #0b3a66, 0 8px 24px rgba(0,0,0,.4); }
+.logo .l1 { display: block; font-size: clamp(32px, 6vw, 64px); color: #ffe14d; letter-spacing: .2em; transform: rotate(-3deg); }
+.logo .l2 { display: block; font-size: clamp(30px, 6.4vw, 70px); color: #fff; margin-top: 6px; letter-spacing: .02em; }
+.tagline { margin: 14px 0 22px; font-size: clamp(13px, 2vw, 17px); opacity: .95; text-shadow: 0 2px 4px rgba(0,0,0,.5); }
+#courses { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.course { position: relative; cursor: pointer; text-align: left; padding: 16px 16px 14px; border-radius: 16px; border: 3px solid rgba(255,255,255,.8); background: rgba(255,255,255,.14); backdrop-filter: blur(6px); color: #fff; font: inherit; transition: transform .12s, background .12s; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.course:hover, .course:focus-visible { transform: translateY(-4px) scale(1.02); background: rgba(255,255,255,.25); outline: none; }
+.course .swatch { position: absolute; top: 0; left: 0; right: 0; height: 8px; border-radius: 12px 12px 0 0; }
+.course .cname { font-size: 20px; font-weight: 800; margin-top: 4px; }
+.course .stars { color: #ffe14d; font-size: 18px; letter-spacing: 2px; }
+.course .cdesc { font-size: 13px; opacity: .9; margin: 6px 0 10px; min-height: 3.2em; }
+.course .cmeta { font-size: 12px; opacity: .85; }
+.course .cbest { margin-top: 6px; font-weight: 700; color: #aef; }
+.course .ckey { position: absolute; top: 14px; right: 12px; font-size: 12px; opacity: .7; }
+.howto { margin: 22px auto 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 18px; text-align: left; font-size: 14px; background: rgba(0,0,0,.28); padding: 14px 18px; border-radius: 14px; }
+.howto b { color: #ffe14d; margin-right: 6px; }
+.small-btn { font: inherit; font-size: 13px; color: #fff; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.5); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+
+/* ---------- HUD ---------- */
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
+#hud button { pointer-events: auto; }
+#hudTop { position: absolute; top: 12px; left: 16px; text-shadow: 0 2px 4px rgba(0,0,0,.6); }
+#courseLabel { font-size: 15px; font-weight: 700; opacity: .9; }
+#phaseLabel { font-size: 13px; opacity: .8; }
+#speedBox { position: absolute; top: 10px; right: 16px; text-align: right; text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+#speedVal { font-size: clamp(40px, 7vw, 64px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+#speedBox .unit { font-size: 14px; font-weight: 700; opacity: .9; }
+#subInfo { font-size: 13px; opacity: .9; margin-top: 4px; }
+#quitBtn { position: absolute; bottom: 12px; left: 12px; }
+
+#progressWrap { position: absolute; top: 58px; left: 16px; width: min(260px, 40vw); height: 8px; background: rgba(255,255,255,.25); border-radius: 4px; }
+#progressBar { height: 100%; width: 0; background: linear-gradient(90deg, #4dd2ff, #ffe14d); border-radius: 4px; }
+#progressRider { position: absolute; top: -12px; left: 0; font-size: 18px; transform: translateX(-50%); }
+
+#balance { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); text-align: center; }
+#balance svg { overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.arc-bg { fill: none; stroke: rgba(255,255,255,.35); stroke-width: 14; stroke-linecap: round; }
+.arc-danger { fill: none; stroke: #ff3355; stroke-width: 14; }
+#balNeedle { stroke: #ffe14d; stroke-width: 6; stroke-linecap: round; }
+.hub { fill: #ffe14d; }
+.bal-label { font-size: 12px; opacity: .85; margin-top: -4px; text-shadow: 0 1px 3px #000; }
+
+#tiltBar { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(320px, 70vw); height: 14px; border-radius: 7px; background: linear-gradient(90deg, #ff3355 0 12%, rgba(255,255,255,.35) 12% 88%, #ff3355 88%); }
+#tiltMarker { position: absolute; top: -5px; left: 50%; width: 8px; height: 24px; margin-left: -4px; background: #ffe14d; border-radius: 4px; box-shadow: 0 0 6px #000; }
+#tiltBar .bal-label { position: absolute; top: 18px; width: 100%; }
+
+#waveBar { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); width: min(420px, 80vw); height: 26px; border-radius: 13px; background: rgba(0,0,0,.35); border: 2px solid rgba(255,255,255,.5); }
+.wave-zone { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); border-radius: 10px; }
+.wave-zone.good { width: 18%; background: rgba(120,220,255,.35); }
+.wave-zone.great { width: 10.5%; background: rgba(120,255,160,.5); }
+.wave-zone.perfect { width: 5%; background: rgba(255,230,80,.85); }
+#waveMarker { position: absolute; top: 50%; left: 100%; transform: translate(-50%, -50%); font-size: 22px; }
+#waveBar .bal-label { position: absolute; top: 28px; width: 100%; }
+
+#postures { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.pbtn { pointer-events: auto; cursor: pointer; display: grid; grid-template-columns: 22px 1fr; gap: 2px 8px; align-items: center; width: 190px; text-align: left; padding: 6px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); color: #fff; font: inherit; }
+.pbtn.active { border-color: #ffe14d; background: rgba(255,200,0,.28); box-shadow: 0 0 10px rgba(255,220,0,.5); }
+.pbtn .pk { grid-row: span 2; font-weight: 900; font-size: 16px; color: #ffe14d; }
+.pbtn .pn { font-size: 13px; font-weight: 700; }
+.pbtn .pbars { display: flex; gap: 6px; font-size: 10px; opacity: .9; }
+.pbtn .bar { display: inline-block; width: 34px; height: 5px; background: rgba(255,255,255,.2); border-radius: 3px; vertical-align: middle; margin-left: 2px; overflow: hidden; }
+.pbtn .bar i { display: block; height: 100%; }
+
+#mapBox { position: absolute; top: 76px; left: 12px; background: rgba(0,0,0,.35); border-radius: 12px; padding: 6px; border: 1px solid rgba(255,255,255,.3); }
+#minimap { width: min(320px, 46vw); height: auto; display: block; border-radius: 8px; }
+#distVal { font-size: clamp(26px, 4.5vw, 40px); font-weight: 900; text-align: right; font-variant-numeric: tabular-nums; text-shadow: 0 2px 4px #000; }
+#dayVal { font-size: 12px; text-align: right; opacity: .85; }
+
+#countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#cdRing, #cdTarget { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+#cdTarget { width: 120px; height: 120px; border: 6px solid #ffe14d; box-shadow: 0 0 20px rgba(255,225,77,.6); }
+#cdRing { width: 400px; height: 400px; border: 5px solid rgba(255,255,255,.9); }
+#cdText { font-size: 64px; font-weight: 900; text-shadow: 0 4px 12px rgba(0,0,0,.6); }
+#cdHint { position: absolute; top: calc(50% + 110px); width: 100%; text-align: center; font-size: 15px; text-shadow: 0 2px 4px #000; }
+
+#message { position: absolute; top: 26%; left: 0; right: 0; text-align: center; font-size: clamp(28px, 6vw, 56px); font-weight: 900; text-shadow: 0 4px 0 rgba(0,0,0,.35), 0 0 18px rgba(0,0,0,.4); opacity: 0; transform: scale(.8); transition: opacity .15s, transform .15s; }
+#message.show { opacity: 1; transform: scale(1); }
+#message.perfect { color: #ffe14d; } #message.great { color: #6dff9a; } #message.good { color: #8fe3ff; } #message.bad { color: #ff7d8a; } #message.info { color: #fff; }
+#subMessage { position: absolute; top: calc(26% + 70px); left: 0; right: 0; text-align: center; font-size: clamp(15px, 2.6vw, 22px); font-weight: 700; text-shadow: 0 2px 6px #000; opacity: 0; transition: opacity .3s; }
+#subMessage.show { opacity: 1; }
+
+/* ---------- タッチ ---------- */
+#touch { position: fixed; left: 0; right: 0; bottom: 0; height: 0; z-index: 15; }
+#touch button { position: fixed; bottom: 18px; width: 84px; height: 84px; border-radius: 50%; border: 3px solid rgba(255,255,255,.6); background: rgba(0,0,0,.3); color: #fff; font-size: 28px; font-weight: 900; touch-action: none; }
+#tLeft { left: 16px; } #tRight { left: 112px; }
+#tAction { right: 214px; font-size: 20px !important; background: rgba(255,180,0,.45) !important; }
+body.touch #quitBtn { bottom: auto; top: 12px; left: auto; right: 150px; }
+body.touch #balance { bottom: 110px; }
+body.touch #tiltBar { bottom: 120px; }
+body.touch #waveBar { bottom: 160px; }
+body.touch .pbtn { width: 120px; padding: 4px 8px; }
+body.touch .pbtn .pbars { display: none; }
+
+/* ---------- リザルト ---------- */
+#result { background: radial-gradient(ellipse at center, rgba(0,30,70,.75), rgba(0,10,30,.9)); }
+.result-inner { width: min(700px, 94vw); text-align: center; padding: 20px 0; margin: auto; }
+#resTitle { font-size: 18px; opacity: .9; }
+#resDist { font-size: clamp(48px, 11vw, 92px); font-weight: 900; color: #ffe14d; line-height: 1.1; text-shadow: 0 6px 0 rgba(0,0,0,.3); font-variant-numeric: tabular-nums; }
+#resDist small { font-size: .4em; margin-left: 6px; }
+#resRank { font-size: clamp(20px, 4vw, 30px); font-weight: 800; margin: 4px 0 6px; }
+#resNew { display: inline-block; padding: 4px 14px; border-radius: 999px; background: #ff3b5c; font-weight: 900; animation: pop .6s infinite alternate; }
+@keyframes pop { from { transform: scale(1); } to { transform: scale(1.12); } }
+#resMap { width: auto; max-width: 100%; max-height: 32vh; height: auto; border-radius: 12px; margin: 12px 0; border: 2px solid rgba(255,255,255,.3); }
+#resTable { margin: 0 auto 12px; border-collapse: collapse; font-size: 15px; }
+#resTable td { padding: 3px 12px; text-align: left; }
+#resTable td:first-child { opacity: .75; text-align: right; }
+.res-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.big-btn { font: inherit; font-size: 18px; font-weight: 800; padding: 12px 26px; border-radius: 999px; border: none; cursor: pointer; background: #ffe14d; color: #222; box-shadow: 0 4px 0 #b39200; }
+.big-btn.alt { background: #fff; box-shadow: 0 4px 0 #999; }
+.big-btn:active { transform: translateY(3px); box-shadow: none; }
+
+@media (max-height: 520px) {
+  #postures { gap: 3px; }
+  .pbtn { padding: 3px 8px; }
+  #mapBox { top: 70px; }
+  #minimap { width: 220px; }
+}
+
+/* ---------- タッチ端末・低い画面 ---------- */
+body.touch .pbtn .pn-long { display: none; }
+body:not(.touch) .pbtn .pn-short { display: none; }
+@media (max-height: 560px) {
+  body.touch #waveBar { bottom: auto; top: 12px; width: 34vw; height: 22px; }
+  body.touch #waveBar .bal-label { display: none; }
+  body.touch #tiltBar { bottom: auto; top: 44px; width: 30vw; height: 10px; }
+  body.touch #tiltBar .bal-label { display: none; }
+  body.touch #tiltMarker { height: 18px; top: -4px; }
+  body.touch #mapBox { top: 64px; padding: 4px; }
+  body.touch #minimap { width: 170px; }
+  body.touch #distVal { font-size: 22px; }
+  body.touch #dayVal { font-size: 10px; max-width: 170px; }
+  body.touch #balance { bottom: 8px; transform: translateX(-50%) scale(.8); transform-origin: bottom center; }
+  body.touch #quitBtn { right: 120px; }
+  body.touch #message { top: 30%; }
+  body.touch #subMessage { top: calc(30% + 56px); }
+  body.touch #touch button { width: 70px; height: 70px; bottom: 12px; font-size: 24px; }
+  body.touch #tRight { left: 96px; }
+  body.touch #tAction { right: 150px; }
+  body.touch .pbtn { width: 104px; }
+  body.touch #speedVal { font-size: 36px; }
+}
