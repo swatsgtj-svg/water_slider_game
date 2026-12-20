@@ -26,7 +26,7 @@
       <div><b>姿勢</b> <kbd>1</kbd>〜<kbd>4</kbd> / <kbd>Q</kbd><kbd>E</kbd> で切替。速い姿勢ほど揺れやすい</div>
       <div><b>水上</b> 波が来たタイミングで <kbd>Space</kbd> ジャンプして加速！</div>
     </div>
-    <button id="muteBtn" class="small-btn">🔊 サウンド ON</button>
+    <div class="menu-btns"><button id="rankBtn" class="small-btn">🏆 ランキング</button> <button id="muteBtn" class="small-btn">🔊 サウンド ON</button></div>
   </div>
 </section>
 
@@ -97,16 +97,41 @@
 <!-- ===== リザルト ===== -->
 <section id="result" class="screen hidden">
   <div class="result-inner">
-    <div id="resTitle"></div>
-    <div id="resDist"></div>
-    <div id="resRank"></div>
-    <div id="resNew" class="hidden">NEW RECORD!</div>
-    <canvas id="resMap" width="640" height="260"></canvas>
-    <table id="resTable"></table>
+    <div class="res-main">
+      <div id="resTitle"></div>
+      <div id="resDist"></div>
+      <div id="resRank"></div>
+      <div id="resNew" class="hidden">NEW RECORD!</div>
+      <canvas id="resMap" width="640" height="260"></canvas>
+      <table id="resTable"></table>
+    </div>
+    <div class="res-side">
+      <form id="submitBox" class="hidden" autocomplete="on">
+        <label for="nameInput">ランキングに登録</label>
+        <div class="submit-row">
+          <input id="nameInput" name="nickname" maxlength="12" placeholder="なまえ（12文字まで）" autocomplete="nickname" enterkeyhint="send">
+          <button id="submitBtn" type="submit" class="big-btn small">登録</button>
+        </div>
+      </form>
+      <div id="submitMsg"></div>
+      <div class="board-head"><span id="resBoardTitle">ランキング</span><span class="board-mode"></span></div>
+      <ol id="resBoard" class="board"></ol>
+    </div>
     <div class="res-buttons">
       <button id="retryBtn" class="big-btn">もう一回 (R)</button>
       <button id="menuBtn" class="big-btn alt">コース選択 (Esc)</button>
     </div>
+  </div>
+</section>
+
+<!-- ===== ランキング画面 ===== -->
+<section id="rankScreen" class="screen hidden">
+  <div class="rank-inner">
+    <h2>🏆 ランキング</h2>
+    <div id="rankTabs" role="tablist"></div>
+    <div class="board-head"><span id="rankTitle"></span><span class="board-mode"></span></div>
+    <ol id="rankBoard" class="board"></ol>
+    <button id="rankClose" class="big-btn alt">もどる (Esc)</button>
   </div>
 </section>
 

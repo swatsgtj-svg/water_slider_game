@@ -5,6 +5,7 @@ import {
 } from './physics.js';
 import { drawMap } from './minimap.js';
 import { Sfx } from './audio.js';
+import { isOnline, fetchTop, submitScore, getPlayerName, setPlayerName, cleanName } from './leaderboard.js';
 
 // ============================================================
 //  基本セットアップ
@@ -756,9 +757,17 @@ const keys = new Set();
 let touchLeft = false, touchRight = false;
 let steer = 0;
 window.addEventListener('keydown', (e) => {
+  // 名前入力中はゲーム操作にしない
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { if (e.code === 'Escape') e.target.blur(); return; }
   if (e.repeat && (e.code === 'Space')) { e.preventDefault(); return; }
   keys.add(e.code);
   sfx.init();
+  if (!$('rankScreen').classList.contains('hidden')) {
+    if (e.code === 'Escape') closeRanking();
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= COURSES.length) showRankTab(n - 1);
+    return;
+  }
   if (state.mode === 'menu') {
     const n = parseInt(e.key, 10);
     if (n >= 1 && n <= COURSES.length) startCourse(n - 1);
@@ -1323,10 +1332,97 @@ function showResult() {
     ['ベスト', `${fmtKm(Math.max(prev, isNew ? km : 0))} km`],
   ];
   $('resTable').innerHTML = rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+  setupSubmit(c, km, flyout);
   if (!flyout && state.endKind !== 'arrive') sfx.jingle(km > 3000);
   if (flyout) sfx.jingle(false);
   world.waveMesh && (world.waveMesh.visible = false);
 }
+
+// ============================================================
+//  ランキング
+// ============================================================
+const modeLabel = (online) => (online ? 'オンライン（全国）' : isOnline ? 'オフライン中：この端末のみ' : 'この端末のみ');
+
+// 他人が書いた名前は必ず textContent で入れる
+function renderBoard(ol, rows, me) {
+  ol.replaceChildren();
+  if (!rows.length) {
+    const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'まだ記録がありません。一番乗りしよう！';
+    ol.appendChild(li); return;
+  }
+  rows.forEach((r, i) => {
+    const li = document.createElement('li');
+    const rk = document.createElement('span'); rk.className = 'rk'; rk.textContent = `${i + 1}`;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(r.name ?? '');
+    const km = document.createElement('span'); km.className = 'km'; km.textContent = `${fmtKm(Number(r.km) || 0)} km`;
+    li.append(rk, nm, km);
+    if (me && String(r.name) === me.name && Number(r.km) === me.km) { li.classList.add('me'); me = null; }
+    ol.appendChild(li);
+  });
+}
+
+async function loadBoard(course, ol, modeEl, titleEl, me) {
+  titleEl.textContent = `${course.stars} ${course.name}`;
+  modeEl.textContent = '読み込み中…';
+  ol.replaceChildren();
+  const req = (loadBoard.seq = (loadBoard.seq || 0) + 1);
+  const res = await fetchTop(course.id);
+  if (req !== loadBoard.seq) return; // 古い応答は捨てる
+  modeEl.textContent = modeLabel(res.online);
+  renderBoard(ol, res.rows, me);
+}
+
+let submittedRun = false;
+function setupSubmit(course, km, flyout) {
+  submittedRun = false;
+  const box = $('submitBox'), msg = $('submitMsg');
+  msg.textContent = ''; msg.className = '';
+  const canSubmit = !flyout && km >= 1;
+  box.classList.toggle('hidden', !canSubmit);
+  $('nameInput').value = getPlayerName();
+  $('submitBtn').disabled = false;
+  if (!canSubmit) msg.textContent = flyout ? '場外のためランキング登録はできません' : '';
+  loadBoard(course, $('resBoard'), document.querySelector('.res-side .board-mode'), $('resBoardTitle'));
+}
+
+$('submitBox').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (submittedRun) return;
+  const name = cleanName($('nameInput').value);
+  const msg = $('submitMsg');
+  if (!name) { msg.textContent = '名前を入れてください'; msg.className = 'warn'; $('nameInput').focus(); return; }
+  const course = COURSES[state.courseIdx];
+  const km = Math.round(state.km || 0);
+  submittedRun = true;
+  $('submitBtn').disabled = true;
+  $('nameInput').blur();
+  setPlayerName(name);
+  msg.textContent = '送信中…'; msg.className = '';
+  const r = await submitScore({ name, course: course.id, km, waves: state.water ? state.water.waveHits : 0, startJudge: state.startJudge ? state.startJudge.label : '' });
+  if (r.error && !r.rank) { msg.textContent = r.error; msg.className = 'warn'; submittedRun = false; $('submitBtn').disabled = false; return; }
+  msg.textContent = r.online
+    ? `登録しました！ ${r.total}人中 ${r.rank}位 🎉`
+    : (isOnline ? `通信できなかったので端末に保存しました（${r.rank}位）` : `登録しました！ この端末で ${r.rank}位`);
+  msg.className = r.online || !isOnline ? 'ok' : 'warn';
+  $('submitBox').classList.add('hidden');
+  loadBoard(course, $('resBoard'), document.querySelector('.res-side .board-mode'), $('resBoardTitle'), { name, km });
+});
+
+let rankTab = 0;
+function showRankTab(i) {
+  rankTab = i;
+  [...$('rankTabs').children].forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
+  loadBoard(COURSES[i], $('rankBoard'), document.querySelector('.rank-inner .board-mode'), $('rankTitle'));
+}
+function openRanking() {
+  $('rankScreen').classList.remove('hidden');
+  showRankTab(rankTab);
+}
+function closeRanking() { $('rankScreen').classList.add('hidden'); }
+$('rankTabs').innerHTML = COURSES.map((c) => `<button type="button" role="tab">${c.name}</button>`).join('');
+[...$('rankTabs').children].forEach((b, i) => b.addEventListener('click', () => showRankTab(i)));
+$('rankBtn').addEventListener('click', openRanking);
+$('rankClose').addEventListener('click', closeRanking);
 
 // ============================================================
 //  起動

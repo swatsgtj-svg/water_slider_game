@@ -47,6 +47,34 @@ python3 -m http.server 8000
 
 外部への通信は不要です（three.js は `js/vendor/` に同梱）。
 
+## GitHub Pages で公開する
+
+1. GitHub のリポジトリページで **Settings → Pages** を開く
+2. **Build and deployment → Source** を「Deploy from a branch」にする
+3. **Branch** で `claude/bold-cerf-5r3eg1`、フォルダは `/ (root)` を選んで **Save**
+4. 1〜2 分後、ページ上部に表示される URL（`https://swatsgtj-svg.github.io/water_slider_game/`）で遊べます
+
+ブランチにプッシュするたびに自動で更新されます。
+
+## オンラインランキングの設定（Supabase）
+
+何も設定しなくてもランキングは動きますが、その場合は**その端末だけ**の記録になります。
+みんなで競うには、無料の [Supabase](https://supabase.com/) にデータベースを作ります。
+
+1. Supabase にサインアップして **New project** を作る（リージョンは Tokyo がおすすめ）
+2. 左メニューの **SQL Editor** を開き、[`supabase/schema.sql`](supabase/schema.sql) の中身を貼り付けて **Run**
+3. **Project Settings → API**（または Data API / API Keys）で次の 2 つをコピー
+   - Project URL（`https://xxxx.supabase.co`）
+   - `anon` `public` キー（**`service_role` キーは絶対に使わない**）
+4. [`js/config.js`](js/config.js) の `supabaseUrl` と `supabaseAnonKey` に貼り付けてコミット・プッシュ
+
+ゲーム内のランキング表示が「オンライン（全国）」になれば成功です。
+
+**注意**
+- `anon` キーはブラウザに配る前提の公開用キーなので、リポジトリに入れて問題ありません。書き込みは `schema.sql` の行レベルセキュリティで「追加」と「閲覧」だけに制限しています。
+- 記録はブラウザから送るので、技術的には偽の記録を送ることもできます（距離は 1〜10,300km に制限しています）。いたずらの記録は Supabase の **Table Editor** から削除してください。
+- Supabase に届かないときは、記録はその端末に保存されます。
+
 ## ファイル構成
 
 ```
@@ -56,6 +84,9 @@ js/main.js          描画・入力・ゲーム進行（three.js）
 js/physics.js       コース定義と物理シミュレーション（描画に依存しない）
 js/minimap.js       太平洋のミニマップ
 js/audio.js         WebAudio の効果音
+js/leaderboard.js   ランキング（Supabase / 端末内保存）
+js/config.js        ランキングの接続設定
+supabase/schema.sql ランキング用テーブルの作成 SQL
 js/vendor/          three.js r187 (MIT)
 tools/simtest.mjs   オートパイロットでの難易度・飛距離チェック
 ```
